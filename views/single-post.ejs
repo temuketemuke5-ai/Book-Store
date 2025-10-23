@@ -1,0 +1,205 @@
+<%- include('include/header') %>
+
+<div class="container py-md-5 container--narrow">
+  <%- include('include/flash') %>
+  <div class="d-flex justify-content-between">
+    <h2><%= post.title %></h2>
+
+    <% if(user && user._id.toString() === post.author._id.toString()) { %>
+    <span class="pt-2">
+      <a
+        href="/post/<%= post._id %>/edit"
+        class="text-primary mr-2"
+        data-toggle="tooltip"
+        data-placement="top"
+        title="Edit"
+        ><i class="fas fa-edit"></i
+      ></a>
+      <form
+        class="delete-post-form d-inline"
+        action="/post/<%= post._id %>/delete"
+        method="POST"
+      >
+        <button
+          class="delete-post-button text-danger"
+          data-toggle="tooltip"
+          data-placement="top"
+          title="Delete"
+        >
+          <i class="fas fa-trash"></i>
+        </button>
+      </form>
+    </span>
+    <% } %>
+  </div>
+
+  <p class="text-muted small mb-4">
+    <a href="/profile/<%= post.author.username %>"
+      ><img
+        class="avatar-tiny"
+        src="<%= post.author.avatar || '/images/default-avatar.jpg' %>"
+        alt="<%= post.author.username %>'s avatar"
+    /></a>
+    Posted by
+    <a href="/profile/<%= post.author.username %>"
+      ><%= post.author.username %></a
+    >
+    on <%= post.createDate.toLocaleDateString() %>
+  </p>
+
+  <% if (post.image) { %>
+    <div class="mb-3">
+      <img src="<%= post.image %>" alt="Post Image" class="img-fluid" />
+    </div>
+  <% } %>
+  <div class="body-content"><%- filterUserHTML(post.body) %></div>
+
+  <div class="mt-4">
+    <div class="row">
+      <div class="col-md-4">
+        <% if (post.image) { %>
+          <div class="position-relative">
+            <img src="<%= post.image %>" alt="Book cover" class="img-fluid rounded shadow-sm" />
+            <% if (post.badgeText) { %>
+              <span class="badge badge-danger position-absolute" style="top:10px; left:10px;"><%= post.badgeText %></span>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height:380px;">
+            <span class="text-muted">Зураг алга</span>
+          </div>
+        <% } %>
+      </div>
+      <div class="col-md-8">
+        <p class="text-muted small mb-1">Ангилал: <%= post.category || post.genre || '—' %></p>
+        <h2 class="font-weight-bold mb-2"><%= post.bookTitle || post.title || 'Нэргүй ном' %></h2>
+        <hr />
+
+        <ul class="list-unstyled">
+          <li class="mb-2"><strong>Зохиолч:</strong> <a href="/profile/<%= post.author && post.author.username ? post.author.username : '#' %>"><strong><%= post.bookAuthor || (post.author && post.author.username) || 'Тодорхойгүй' %></strong></a></li>
+          <li class="mb-2"><strong>ISBN:</strong> <%= post.isbn || post.ISBN || 'N/A' %></li>
+          <li class="mb-2"><strong>Хавтас:</strong> <strong><%= post.havtas || post.coverType || 'N/A' %></strong></li>
+          <li class="mb-2"><strong>Утас:</strong> <%= post.phone ? post.phone : ((post.author && (post.author.phone || post.author.phoneNumber)) ? (post.author.phone || post.author.phoneNumber) : 'N/A') %> <button id="contact-seller" class="btn btn-sm btn-outline-primary ml-2" data-seller="<%= post.author ? post.author.username : '' %>" data-title="<%= post.bookTitle || post.title || '' %>">Холбогдох</button></li>
+          <li class="mb-2"><strong>Хэвлэгдсэн он:</strong> <%= post.publishYear || (post.publishedDate ? post.publishedDate.getFullYear() : (post.createDate ? post.createDate.getFullYear() : 'N/A')) %></li>
+          <li class="mb-2"><strong>Хуудас:</strong> <%= post.pages || post.yeudas || 'N/A' %></li>
+          <li class="mb-2"><strong>Үнэ:</strong> <%= post.price ? (post.price.toLocaleString() + ' ₮') : 'N/A' %></li>
+          <li class="mb-2"><strong>Хэмжээ:</strong> <%= post.size || post.hemmjee || 'N/A' %></li>
+          <li class="mb-2"><strong>Үлдэгдэл:</strong> <strong><%= (typeof post.stock !== 'undefined') ? (post.stock > 0 ? 'Үлдэгдэлтэй байна' : 'Дууссан') : (post.ulgudaltai || 'N/A') %></strong></li>
+        </ul>
+
+        <div class="mt-3 d-flex align-items-center">
+          <div>
+            <% var rating = (typeof post.rating !== 'undefined') ? post.rating : ((typeof post.assessment !== 'undefined') ? post.assessment : 0); %>
+            <% for (var i = 1; i <= 5; i++) { %>
+              <% if (i <= Math.round(rating)) { %>
+                <i class="fas fa-star" style="color: #f5c518;"></i>
+              <% } else { %>
+                <i class="far fa-star" style="color: #f5c518;"></i>
+              <% } %>
+            <% } %>
+          </div>
+          <div class="text-muted ml-3"><%= rating ? (Math.round(rating * 10) / 10).toFixed(1) : '0.0' %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comments Section -->
+  <div class="mt-5">
+    <h4>Сэтгэгдлүүд</h4>
+    <% if (comments && comments.length) { %>
+    <% comments.forEach(function(comment) { %>
+        <div class="comment mb-3 p-3 border rounded">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <strong><%= comment.author.username %></strong>
+              <small class="text-muted"> <%= comment.createDate.toLocaleDateString() %></small>
+              <div class="mt-2"><%- filterUserHTML(comment.body) %></div>
+            </div>
+            <% if(user && user._id.toString() === comment.author._id.toString()) { %>
+              <div>
+                <button class="btn btn-sm btn-outline-primary edit-comment-btn" data-comment-id="<%= comment._id %>" data-comment-body="<%= comment.body %>">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <form class="d-inline delete-comment-form" action="/comment/<%= comment._id %>/delete" method="POST">
+                  <input type="hidden" name="postId" value="<%= post._id %>">
+                  <button class="btn btn-sm btn-outline-danger delete-comment-button">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            <% } %>
+          </div>
+          <!-- Edit Comment Form (hidden by default) -->
+          <form class="edit-comment-form mt-2" action="/comment/<%= comment._id %>/edit" method="POST" style="display: none;">
+            <input type="hidden" name="postId" value="<%= post._id %>">
+            <div class="form-group">
+              <textarea class="form-control" name="body" rows="2"><%= comment.body %></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Шинэчлэх</button>
+            <button type="button" class="btn btn-secondary btn-sm cancel-edit">Цуцлах</button>
+          </form>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <p class="text-muted">Одоогоор сэтгэгдэл байхгүй байна.</p>
+    <% } %>
+
+    <!-- Add Comment Form -->
+    <% if(user) { %>
+      <div class="mt-4">
+        <h5>Сэтгэгдэл нэмэх</h5>
+        <form action="/post/<%= post._id %>/comment" method="POST">
+          <div class="form-group">
+            <textarea class="form-control" name="body" rows="3" placeholder="Таны сэтгэгдэл..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Нэмэх</button>
+        </form>
+      </div>
+    <% } else { %>
+      <p class="text-muted mt-4">Сэтгэгдэл бичихийн тулд <a href="/">нэвтрэх</a> шаардлагатай.</p>
+    <% } %>
+  </div>
+</div>
+
+<!-- footer begins -->
+<%- include('include/footer') %>
+
+<script>
+  // Handle edit comment button click
+  document.querySelectorAll('.edit-comment-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const commentDiv = this.closest('.comment');
+      const editForm = commentDiv.querySelector('.edit-comment-form');
+      editForm.style.display = editForm.style.display === 'none' ? 'block' : 'none';
+    });
+  });
+
+  // Handle cancel edit button
+  document.querySelectorAll('.cancel-edit').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const editForm = this.closest('.edit-comment-form');
+      editForm.style.display = 'none';
+    });
+  });
+  // Contact seller / open chat
+  var contactBtn = document.getElementById('contact-seller');
+  if (contactBtn) {
+    contactBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      // toggle chat visibility class used in CSS
+      var chatWrapper = document.getElementById('chat-wrapper');
+      if (chatWrapper) {
+        chatWrapper.classList.add('chat--visible');
+      }
+      // if socket.io is available, emit an initial message to the chat log
+      if (typeof io !== 'undefined') {
+        var socket = io();
+        var seller = contactBtn.dataset.seller || '';
+        var title = contactBtn.dataset.title || '';
+        var initMsg = 'Сайн байна уу, би "' + title + '" номын талаар холбоо барих хүсэж байна.';
+        socket.emit('chatMessageFromBrowser', { message: initMsg });
+      }
+    });
+  }
+</script>

@@ -1,0 +1,50 @@
+<%- include("include/header") %>
+<!-- header ends here -->
+
+<div class="container-fluid py-md-5">
+  <%- include('include/flash') %>
+  <div>
+    <% if (posts && posts.length) { %>
+    <div class="text-center py-12">
+      <h1 class="display-4 mb-4 font-weight-normal">Сайн байна уу <span class="text-primary"><%= user.username %></span></h1>
+      <p class="lead text-muted mb-8 mx-auto" style="max-width: 600px; line-height: 1.8;">Таны сувгийн хэсэгт та дагадаг хэрэглэгчдийн шинэ постууд гарч ирдэг.</p>
+    </div>
+    <h2 class="mb-6 h3 text-left">Сүүлийн үеийн постуудаас</h2>
+    <div class="row">
+      <% posts.forEach(function(post) { %>
+  <div class="col-6 col-md-4 col-lg-3 mb-4">
+        <div class="card h-100">
+          <% if (post.image) { %>
+            <a href="/post/<%= post._id %>">
+              <img src="<%= post.image %>" class="card-img-top post-card-img" alt="<%= post.title %>"/>
+            </a>
+          <% } else { %>
+            <a href="/post/<%= post._id %>">
+              <div class="post-card-img" style="background:#f5f5f5; display:flex; align-items:center; justify-content:center;">
+                <span class="text-muted">Зураг алга</span>
+              </div>
+            </a>
+          <% } %>
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title" style="font-size:1rem; margin-bottom:0.5rem;"><a href="/post/<%= post._id %>" class="text-dark"><%= post.title %></a></h5>
+            <p class="card-text text-muted small mb-2"><%= post.bookAuthor || post.author.username %></p>
+            <div class="mt-auto d-flex justify-content-between align-items-center">
+              <div class="text-danger font-weight-bold"><%= post.price ? (post.price.toLocaleString() + ' ₮') : '' %></div>
+              <a href="/post/<%= post._id %>" class="btn btn-sm btn-outline-primary">Дэлгэрэнгүй</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <h2>Сайн байна уу <strong> <%= user.username %> </strong>, таны сувгийн постууд хоосон байна.</h2>
+    <p class="lead text-muted">
+      Таны сувгийн хэсэгт та дагадаг хэрэглэгчдийн шинэ постууд гарч ирдэг. Хэн нэгнийг дагахгүй байвал дээд цэсний "Хайх" функцийг ашиглан сонирхолтой контент олоод дагаарай.
+    </p>
+    <% } %>
+  </div>
+</div>
+
+<!-- footer begins -->
+<%- include('include/footer') %>

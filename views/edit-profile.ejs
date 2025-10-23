@@ -1,0 +1,29 @@
+<%- include('include/header') %>
+
+<div class="container py-md-5 container--narrow">
+  <%- include('include/flash') %>
+  <h2>Профайлыг шинэчлэх</h2>
+  <form action="/profile/<%= user.username %>/edit" method="POST" enctype="multipart/form-data">
+    <div class="form-group">
+      <label for="avatar"><small>Профайл зураг</small></label>
+      <input type="file" id="avatar" name="avatar" class="form-control" accept="image/*" />
+      <% if (user.avatar) { %>
+      <div class="mt-2">
+        <img src="<%= user.avatar %>" alt="Current profile photo" class="avatar-tiny">
+        <small class="text-muted ml-2">Одоогийн зураг</small>
+      </div>
+      <% } %>
+    </div>
+    <div class="form-group">
+      <label for="email"><small>Имэйл</small></label>
+      <input type="email" id="email" name="email" class="form-control" value="<%= user.email || '' %>" required />
+    </div>
+    <div class="form-group">
+      <label for="phone"><small>Утас</small></label>
+      <input type="text" id="phone" name="phone" class="form-control" value="<%= user.phone || '' %>" />
+    </div>
+    <button class="btn btn-primary">Хадгалах</button>
+  </form>
+</div>
+
+<%- include('include/footer') %>

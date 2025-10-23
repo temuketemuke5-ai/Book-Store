@@ -1,0 +1,76 @@
+<div class="profile-header mb-5">
+  <div class="text-center mb-4">
+    <img
+      class="profile-avatar mb-3"
+      src="<%= profileUser.avatar || '/images/default-avatar.jpg' %>"
+      alt="<%= profileUsername %>'s profile photo"
+    />
+    <h2 class="profile-name mb-3"><%= profileUsername %>'s profile photo</h2>
+    
+    <div class="profile-actions">
+      <% if(user && user.username !== profileUsername) { %>
+        <% if(isFollowing) { %>
+          <form class="d-inline-block" action="/unfollow/<%= profileUsername %>" method="POST">
+            <button class="btn btn-danger btn-sm">
+              Дагахаа болих <i class="fas fa-user-times"></i>
+            </button>
+          </form>
+        <% } else { %>
+          <form class="d-inline-block" action="/follow/<%= profileUsername %>" method="POST">
+            <button class="btn btn-primary btn-sm">
+              Дагах <i class="fas fa-user-plus"></i>
+            </button>
+          </form>
+        <% } %>
+      <% } %>
+      
+      <% if (user && user.username === profileUsername) { %>
+        <a href="/profile/<%= profileUsername %>/edit" class="btn btn-sm btn-outline-primary">
+          Мэдээллээ шинэчлэх <i class="fas fa-edit"></i>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="profile-stats d-flex justify-content-center mb-5">
+  <div class="text-center px-4">
+    <a href="/profile/<%= profileUsername %>" class="text-decoration-none">
+      <div class="h4 mb-0"><%= postCount %></div>
+      <div class="small text-muted">Постууд</div>
+    </a>
+  </div>
+  <div class="text-center px-4">
+    <a href="/profile/<%= profileUsername %>/followers" class="text-decoration-none">
+      <div class="h4 mb-0"><%= followerCount %></div>
+      <div class="small text-muted">Дагагчид</div>
+    </a>
+  </div>
+  <div class="text-center px-4">
+    <a href="/profile/<%= profileUsername %>/following" class="text-decoration-none">
+      <div class="h4 mb-0"><%= followingCount %></div>
+      <div class="small text-muted">Дагаж буй</div>
+    </a>
+  </div>
+</div>
+
+<div class="profile-nav nav nav-tabs mb-4">
+  <a
+    href="/profile/<%= profileUsername %>"
+    class="nav-item nav-link <% if (currentPage == 'posts') { %> active <% } %>"
+  >
+    <i class="fas fa-book-open mr-1"></i> Постууд
+  </a>
+  <a
+    href="/profile/<%= profileUsername %>/followers"
+    class="nav-item nav-link <% if (currentPage == 'followers') { %> active <% } %>"
+  >
+    <i class="fas fa-users mr-1"></i> Дагагчид
+  </a>
+  <a
+    href="/profile/<%= profileUsername %>/following"
+    class="nav-item nav-link <% if (currentPage == 'following') { %> active <% } %>"
+  >
+    <i class="fas fa-user-friends mr-1"></i> Дагаж буй
+  </a>
+</div>

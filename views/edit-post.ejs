@@ -1,0 +1,201 @@
+<%- include("include/header") %>
+<!-- header ends here -->
+
+<div class="container py-md-5 container--narrow">
+  <%- include('include/flash') %>
+
+  <a href="/post/<%= post._id %>" class="small mb-4 d-inlince-block"
+    ><i class="fas fa-arrow-left"></i>Буцах</a
+  >
+
+  <form action="/post/<%= post._id %>/edit" method="POST" enctype="multipart/form-data">
+    <div class="form-group">
+      <label for="post-title" class="text-muted mb-1"
+        ><small>Гарчиг</small></label
+      >
+      <input
+        required
+        value="<%= post.title %>"
+        name="title"
+        id="post-title"
+        class="form-control form-control-lg form-control-title"
+        type="text"
+        placeholder=""
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="post-body" class="text-muted mb-1"
+        ><small>Агуулга</small></label
+      >
+      <textarea
+        required
+        name="body"
+        id="post-body"
+        class="body-content tall-textarea form-control"
+        type="text"
+      >
+<%= post.body %></textarea
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="image" class="text-muted mb-1"
+        ><small>Шинэ зураг оруулах (заавал биш)</small></label
+      >
+      <input
+        name="image"
+        id="image"
+        class="form-control"
+        type="file"
+        accept="image/*"
+      />
+      <% if (post.image) { %>
+        <small class="text-muted">Current image will be replaced if you upload a new one.</small>
+      <% } %>
+    </div>
+
+    <!-- removed duplicate date input; using publishYear numeric field below -->
+    <div class="form-group">
+      <label for="bookAuthor" class="text-muted mb-1"
+        ><small>Зохиолч</small></label
+      >
+      <input
+        required
+        value="<%= post.bookAuthor || '' %>"
+        name="bookAuthor"
+        id="bookAuthor"
+        class="form-control"
+        type="text"
+        placeholder="Зохиолчийн нэр"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="isbn" class="text-muted mb-1"
+        ><small>ISBN</small></label
+      >
+      <input
+        name="isbn"
+        value="<%= post.isbn || post.ISBN || '' %>"
+        id="isbn"
+        class="form-control"
+        type="text"
+        placeholder="978-..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="havtas" class="text-muted mb-1"
+        ><small>Хавтас</small></label
+      >
+      <select name="havtas" id="havtas" class="form-control">
+        <option value="">Сонгох</option>
+        <option value="shine" <%= (post.havtas === 'shine' || post.havtas === 'Шинэ') ? 'selected' : '' %>>Шинэ</option>
+        <option value="huuchin" <%= (post.havtas === 'huuchin' || post.havtas === 'Хуучин') ? 'selected' : '' %>>Хуучин</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="publishYear" class="text-muted mb-1"
+          ><small>Хэвлэгдсэн огноо</small></label
+        >
+        <input
+          name="publishYear"
+          value="<%= post.publishYear ? (new Date(post.publishYear)).toISOString().split('T')[0] : (post.publishedDate ? post.publishedDate.toISOString().split('T')[0] : '') %>"
+          id="publishYear"
+          class="form-control"
+          type="date"
+        />
+      </div>
+      <div class="form-group col-md-4">
+        <label for="pages" class="text-muted mb-1"
+          ><small>Хуудас</small></label
+        >
+        <input
+          name="pages"
+          value="<%= post.pages || post.yeudas || '' %>"
+          id="pages"
+          class="form-control"
+          type="number"
+          min="1"
+          placeholder="300"
+        />
+      </div>
+      <div class="form-group col-md-4">
+        <label for="condition" class="text-muted mb-1"
+          ><small>Төлөв</small></label
+        >
+        <select name="condition" id="condition" class="form-control">
+          <option value="">Сонгох</option>
+          <option value="new" <%= post.condition === 'new' ? 'selected' : '' %>>Шинэ</option>
+          <option value="used" <%= post.condition === 'used' ? 'selected' : '' %>>Хуучин</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label for="size" class="text-muted mb-1"
+          ><small>Хэмжээ (мм)</small></label
+        >
+        <input
+          name="size"
+          value="<%= post.size || post.hemmjee || '' %>"
+          id="size"
+          class="form-control"
+          type="text"
+          placeholder="140x210"
+        />
+      </div>
+      <div class="form-group col-md-6">
+        <label for="price" class="text-muted mb-1"><small>Үнэ (₮)</small></label>
+        <input
+          name="price"
+          value="<%= typeof post.price !== 'undefined' ? post.price : '' %>"
+          id="price"
+          class="form-control"
+          type="number"
+          step="1"
+          min="0"
+          placeholder="0"
+        />
+      </div>
+      <div class="form-group col-md-6">
+        <label for="phone" class="text-muted mb-1"><small>Утас</small></label>
+        <input
+          name="phone"
+          value="<%= post.phone || '' %>"
+          id="phone"
+          class="form-control"
+          type="text"
+          placeholder="Утасны дугаар"
+        />
+      </div>
+      <div class="form-group col-md-6">
+        <label class="text-muted mb-1"><small>Үнэлгээ (1-5)</small></label>
+        <div class="star-rating">
+          <input type="radio" id="star5" name="rating" value="5" <%= post.rating == 5 ? 'checked' : '' %> required />
+          <label for="star5" title="5 stars"><i class="fas fa-star"></i></label>
+          <input type="radio" id="star4" name="rating" value="4" <%= post.rating == 4 ? 'checked' : '' %> />
+          <label for="star4" title="4 stars"><i class="fas fa-star"></i></label>
+          <input type="radio" id="star3" name="rating" value="3" <%= post.rating == 3 ? 'checked' : '' %> />
+          <label for="star3" title="3 stars"><i class="fas fa-star"></i></label>
+          <input type="radio" id="star2" name="rating" value="2" <%= post.rating == 2 ? 'checked' : '' %> />
+          <label for="star2" title="2 stars"><i class="fas fa-star"></i></label>
+          <input type="radio" id="star1" name="rating" value="1" <%= post.rating == 1 ? 'checked' : '' %> />
+          <label for="star1" title="1 star"><i class="fas fa-star"></i></label>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary">Ном шинэчлэх</button>
+  </form>
+</div>
+
+<!-- footer begins -->
+<%- include('include/footer') %>
